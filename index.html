@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 3 JJ — JESS Distance Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b3e;--blue:#2e5ce6;--teal:#00c8b8;--yellow:#ffd166;--green:#06d6a0;--purple:#9b72cf;--white:#f0f4ff;--muted:rgba(240,244,255,0.45);--card:rgba(255,255,255,0.055);--card-h:rgba(255,255,255,0.10);--border:rgba(255,255,255,0.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 10%,rgba(46,92,230,0.18) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 10% 80%,rgba(0,200,184,0.10) 0%,transparent 60%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:32px 20px 60px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:36px;flex-wrap:wrap}
+.logo-area{display:flex;align-items:center;gap:14px}
+.logo-badge{width:48px;height:48px;background:var(--white);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-size:13px;font-weight:700;color:var(--navy);line-height:1.1;text-align:center;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.25)}
+.title-block h1{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:600;letter-spacing:-0.3px}
+.title-block p{font-size:13px;color:var(--muted);margin-top:2px;font-weight:300}
+.time-block{text-align:right;flex-shrink:0}
+.clock{font-family:'Clash Display',sans-serif;font-size:38px;font-weight:600;letter-spacing:-1px;line-height:1}
+.date-label{font-size:13px;color:var(--muted);margin-top:4px;font-weight:300}
+.tz-note{font-size:11px;color:var(--teal);margin-top:3px;opacity:0.75}
+.countdown-strip{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:14px;margin-bottom:28px;backdrop-filter:blur(12px)}
+.countdown-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.countdown-text{font-size:14px;color:var(--white);font-weight:400;flex:1}
+.countdown-text strong{color:var(--teal);font-weight:500}
+.countdown-timer{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:600;color:var(--yellow);letter-spacing:1px}
+.day-tabs{display:flex;gap:8px;margin-bottom:24px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{flex-shrink:0;padding:10px 20px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.day-tab:hover{background:var(--card-h);color:var(--white)}
+.day-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 16px rgba(46,92,230,0.35)}
+.day-tab.today-tab{border-color:rgba(0,200,184,0.4)}
+.day-tab.today-tab.active{background:var(--teal);border-color:var(--teal);color:var(--navy);box-shadow:0 4px 16px rgba(0,200,184,0.35)}
+.day-panel{display:none}.day-panel.active{display:block}
+.lesson-card{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:8px;transition:all 0.2s;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.lesson-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.lesson-card.type-main::before{background:var(--green)}
+.lesson-card.type-seesaw::before{background:var(--yellow)}
+.lesson-card.type-independent::before{background:var(--purple)}
+.lesson-card.type-break::before{background:var(--muted)}
+.lesson-card.type-community::before{background:var(--purple)}
+.lesson-card:not(.no-link):hover{background:var(--card-h);border-color:rgba(255,255,255,0.15);transform:translateX(2px);cursor:pointer}
+.lesson-card.active-lesson{background:rgba(0,200,184,0.08);border-color:rgba(0,200,184,0.3)}
+.lesson-card.past-lesson{opacity:0.35;filter:saturate(0.4)}
+/* Current time line */
+.time-line{position:relative;display:flex;align-items:center;gap:10px;margin:2px 0;z-index:10;pointer-events:none}
+.time-line-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);flex-shrink:0;animation:pulse 2s infinite}
+.time-line-bar{flex:1;height:2px;background:var(--teal);box-shadow:0 0 6px rgba(0,200,184,0.5)}
+.time-line-label{font-family:'Clash Display',sans-serif;font-size:12px;font-weight:600;color:var(--teal);flex-shrink:0;letter-spacing:0.5px}
+.lesson-time{display:flex;flex-direction:column;gap:3px;min-width:96px;flex-shrink:0}
+.time-local{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;color:var(--muted);display:flex;align-items:baseline;gap:5px;line-height:1}
+.active-lesson .time-local{color:var(--teal)}
+.tz-pill{font-family:'DM Sans',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;background:rgba(255,255,255,0.1);border-radius:4px;padding:1px 5px;color:var(--white);opacity:0.6}
+.time-dxb{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:300;color:var(--muted);opacity:0.55;display:flex;align-items:baseline;gap:4px}
+.tz-pill-sm{font-family:'DM Sans',sans-serif;font-size:8px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;background:rgba(255,255,255,0.07);border-radius:3px;padding:1px 4px;opacity:0.7}
+.lesson-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.icon-teams{background:rgba(6,214,160,0.15)}.icon-seesaw{background:rgba(255,209,102,0.15)}.icon-ind{background:rgba(155,114,207,0.15)}.icon-break{background:rgba(240,244,255,0.07)}.icon-comm{background:rgba(155,114,207,0.2)}
+.lesson-info{flex:1;min-width:0}
+.lesson-name{font-size:15px;font-weight:500;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson-sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:300}
+.seesaw-sub{color:var(--yellow)!important;opacity:0.8}
+.lesson-badge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;flex-shrink:0;white-space:nowrap}
+.b-live{background:rgba(6,214,160,0.15);color:var(--green)}.b-seesaw{background:rgba(255,209,102,0.15);color:var(--yellow)}.b-ind{background:rgba(155,114,207,0.15);color:var(--purple)}.b-comm{background:rgba(155,114,207,0.2);color:var(--purple)}
+.open-icon{font-size:14px;color:var(--muted);flex-shrink:0;transition:color 0.2s}
+.lesson-card:not(.no-link):hover .open-icon{color:var(--white)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:300}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+@media(max-width:600px){.clock{font-size:28px}header{flex-direction:column;align-items:flex-start}.time-block{text-align:left}.lesson-time{min-width:80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo-area">
+    <div class="logo-badge">JESS<br>Dubai</div>
+    <div class="title-block">
+      <h1>Year 3 JJ — Distance Learning</h1>
+      <p>JESS Jumeirah · Home Dashboard</p>
+    </div>
+  </div>
+  <div class="time-block">
+    <div class="clock" id="clock">--:--</div>
+    <div class="date-label" id="dateLabel">Loading...</div>
+    <div class="tz-note" id="tzNote"></div>
+  </div>
+</header>
+<div id="safariBanner" style="display:none;background:rgba(255,149,0,0.15);border:1px solid rgba(255,149,0,0.4);border-radius:14px;padding:14px 18px;margin-bottom:16px;align-items:center;gap:14px;flex-wrap:wrap;">
+  <span style="font-size:20px">🧭</span>
+  <div style="flex:1;min-width:0;">
+    <div style="font-size:14px;font-weight:500;color:#ffb347;">Open in Safari for best experience</div>
+    <div style="font-size:12px;color:rgba(240,244,255,0.55);margin-top:2px;">App deep links (Teams, Seesaw) only work reliably in Safari — not in Claude or other in-app browsers.</div>
+  </div>
+  <a id="safariOpenBtn" href="" style="background:#ff9500;color:#000;font-size:13px;font-weight:600;padding:8px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;flex-shrink:0;">Open in Safari</a>
+</div>
+<div class="countdown-strip">
+  <div class="countdown-dot"></div>
+  <div class="countdown-text" id="cText">Calculating...</div>
+  <div class="countdown-timer" id="cTimer"></div>
+</div>
+<div class="day-tabs">
+  <button class="day-tab" data-day="0" onclick="switchDay(0)">Monday</button>
+  <button class="day-tab" data-day="1" onclick="switchDay(1)">Tuesday</button>
+  <button class="day-tab" data-day="2" onclick="switchDay(2)">Wednesday</button>
+  <button class="day-tab" data-day="3" onclick="switchDay(3)">Thursday</button>
+  <button class="day-tab" data-day="4" onclick="switchDay(4)">Friday</button>
+</div>
+<div id="panels"></div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Live / Recorded (Teams)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Seesaw Lesson</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Independent Learning</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Community Event</div>
+</div>
+</div>
+<script>
+const MAIN="https://teams.microsoft.com/meet/34058455408565?p=tg3VyP8HO6qVaTpt6T";
+const SW="https://app.seesaw.me/#/activities/class/class.03a8bfd4-81e1-4595-abbf-23d5d021eb7a";
+const SW_ARABIC="https://app.seesaw.me/#/activities/class/class.a99a2b17-2d45-4a92-bd8a-f5c97735828e";
+const SW_COMPUTING="https://app.seesaw.me/#/activities/class/class.e83117a9-a624-46a7-831b-f80e65ed688c";
+const SW_MUSIC="https://app.seesaw.me/#/activities/class/class.7fffc81d-9a46-481c-991d-6de2a8f79a04";
+const PE="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fl%2Fmeetup-join%2F19%3Ameeting_YjcyYmJjNGQtZDY1MS00MzM5LWE4ZGEtZGQxZTg5MjIyZDBh%40thread.v2%2F0%3Fcontext%3D%257b%2522Tid%2522%253a%2522c2a36805-7903-4da4-9860-e6c01e93f1c7%2522%252c%2522Oid%2522%253a%2522c8681790-6759-424b-9e4e-95e3b9b194f6%2522%257d%26anon%3Dtrue&type=meetup-join&deeplinkId=3f8c1625-c434-46bd-90fb-24fb5d2a5817&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const ARABIC_B="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fl%2Fmeetup-join%2F19%3Ameeting_ZjNmNTAwZmYtMjdhNS00NjNjLThmZDYtMTllZTM3ODUzMjNm%40thread.v2%2F0%3Fcontext%3D%257b%2522Tid%2522%253a%2522c2a36805-7903-4da4-9860-e6c01e93f1c7%2522%252c%2522Oid%2522%253a%2522c8681790-6759-424b-9e4e-95e3b9b194f6%2522%257d%26anon%3Dtrue&type=meetup-join&deeplinkId=d56c7019-1692-4e89-a08e-e2c701dd8d33&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const COMPUTING="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fmeet%2F35037519307192%3Fp%3D3jioc932eNvzQLwUaK%26anon%3Dtrue&type=meet&deeplinkId=8b869c28-dfb5-4e0c-b42f-81af5acfb149&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const MUSIC="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fmeet%2F38522283935985%3Fp%3Dmq6rzIIklDo3He1xY8%26anon%3Dtrue&type=meet&deeplinkId=b90c9059-fbaf-4785-9986-0b34c5e6303c&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const ISLAMIC_B="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fmeet%2F3451920702807%3Fp%3D5GGn0omHouo9SS3h61%26anon%3Dtrue&type=meet&deeplinkId=3e67c409-7185-4ea8-aa47-33c827e11ea9&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const DANCE="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fmeet%2F35288477726449%3Fp%3D9mvpGkpnX8revvKA4r%26anon%3Dtrue&type=meet&deeplinkId=6d88a179-777b-4378-85d3-38a731346d21&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const SINGALONG="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fmeet%2F31574989229025%3Fp%3DT9wL2yUDhDg0hZgM3b%26anon%3Dtrue&type=meet&deeplinkId=c05f4866-a364-4248-b7a5-8020e504caf7&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const WORKOUT="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fmeet%2F35658921767904%3Fp%3DpT1bErw2ec0oTBEtyC%26anon%3Dtrue&type=meet&deeplinkId=004c22e4-4d10-4fce-a00b-3e4ac35eed17&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+const ASSEMBLY="https://teams.microsoft.com/dl/launcher/launcher.html?url=%2F_%23%2Fl%2Fmeetup-join%2F19%3Ameeting_MmYyN2M0NzAtYmY5Yi00ODc3LWJlMTEtOWE5YWQ2NTJkYWIy%40thread.v2%2F0%3Fcontext%3D%257b%2522Tid%2522%253a%2522c2a36805-7903-4da4-9860-e6c01e93f1c7%2522%252c%2522Oid%2522%253a%2522c8681790-6759-424b-9e4e-95e3b9b194f6%2522%257d%26anon%3Dtrue&type=meetup-join&deeplinkId=85e83690-501e-4f48-8775-d5abe3d06322&directDl=true&msLaunch=true&enableMobilePage=true&suppressPrompt=true";
+
+const SCH=[
+[
+  {t:"07:45",n:"Assembly & Check In",tp:"main",lk:MAIN,b:"Live"},
+  {t:"08:00",n:"Maths",tp:"seesaw",lk:SW,b:"Seesaw"},
+  {t:"09:00",n:"English",tp:"seesaw",lk:SW,b:"Seesaw"},
+  {t:"10:00",n:"Break",tp:"break",lk:null,b:null},
+  {t:"10:30",n:"Arabic",tp:"seesaw",lk:SW_ARABIC,b:"Seesaw"},
+  {t:"11:30",n:"Cross-Curricular / Creative",tp:"seesaw",lk:SW,b:"Seesaw"},
+  {t:"12:30",n:"Lunch",tp:"break",lk:null,b:null},
+  {t:"13:30",n:"Reading",tp:"independent",lk:null,b:"Independent"},
+  {t:"14:00",n:"Catch Up Time",tp:"independent",lk:null,b:"Independent"},
+  {t:"14:30",n:"Check Out",tp:"main",lk:MAIN,b:"Live"},
+],
+[
+  {t:"07:45",n:"Check In",tp:"main",lk:MAIN,b:"Live"},
+  {t:"08:00",n:"Maths",tp:"main",lk:MAIN,b:"Live"},
+  {t:"09:00",n:"English",tp:"main",lk:MAIN,b:"Live"},
+  {t:"10:00",n:"Break",tp:"break",lk:null,b:null},
+  {t:"10:30",n:"Arabic",tp:"main",lk:ARABIC_B,b:"Live"},
+  {t:"11:30",n:"MSC",tp:"seesaw",lk:SW,b:"Seesaw"},
+  {t:"12:30",n:"Lunch",tp:"break",lk:null,b:null},
+  {t:"13:30",n:"Handwriting & Catch Up",tp:"independent",lk:null,b:"Independent"},
+  {t:"14:00",n:"Check Out",tp:"main",lk:MAIN,b:"Live"},
+  {t:"14:30",n:"Community Dance",tp:"community",lk:DANCE,b:"Community",s:"Starts 2:30pm DXB"},
+],
+[
+  {t:"07:45",n:"Check In",tp:"main",lk:MAIN,b:"Live"},
+  {t:"08:00",n:"Maths",tp:"main",lk:MAIN,b:"Live"},
+  {t:"09:00",n:"English",tp:"main",lk:MAIN,b:"Live"},
+  {t:"10:00",n:"Break",tp:"break",lk:null,b:null},
+  {t:"10:30",n:"Arabic",tp:"seesaw",lk:SW_ARABIC,b:"Seesaw"},
+  {t:"11:30",n:"PE",tp:"main",lk:PE,b:"Live",s:"Specialist"},
+  {t:"12:30",n:"Lunch",tp:"break",lk:null,b:null},
+  {t:"13:30",n:"Reading & Catch Up",tp:"independent",lk:null,b:"Independent"},
+  {t:"14:00",n:"Check Out",tp:"main",lk:MAIN,b:"Live"},
+  {t:"14:30",n:"Community Sing-a-long",tp:"community",lk:SINGALONG,b:"Community",s:"Starts 2:30pm DXB"},
+],
+[
+  {t:"07:45",n:"Check In",tp:"main",lk:MAIN,b:"Live"},
+  {t:"08:00",n:"Maths",tp:"main",lk:MAIN,b:"Live"},
+  {t:"09:00",n:"English",tp:"main",lk:MAIN,b:"Live"},
+  {t:"10:00",n:"Break",tp:"break",lk:null,b:null},
+  {t:"10:30",n:"Music",tp:"main",lk:MUSIC,b:"Live",s:"Specialist"},
+  {t:"11:30",n:"Library / Islamic",tp:"main",lk:ISLAMIC_B,b:"Live",s:"Islamic live at 11:30 DXB"},
+  {t:"12:30",n:"Lunch",tp:"break",lk:null,b:null},
+  {t:"13:30",n:"Handwriting & Catch Up",tp:"independent",lk:null,b:"Independent"},
+  {t:"14:00",n:"Check Out",tp:"main",lk:MAIN,b:"Live"},
+  {t:"14:30",n:"Community Workout",tp:"community",lk:WORKOUT,b:"Community",s:"Starts 2:30pm DXB"},
+],
+[
+  {t:"07:45",n:"Check In",tp:"main",lk:MAIN,b:"Live"},
+  {t:"08:00",n:"Science",tp:"main",lk:MAIN,b:"Live"},
+  {t:"09:00",n:"Computing",tp:"main",lk:COMPUTING,b:"Live",s:"Specialist"},
+  {t:"10:00",n:"Break",tp:"break",lk:null,b:null},
+  {t:"10:30",n:"Handwriting",tp:"independent",lk:null,b:"Independent"},
+  {t:"11:00",n:"KS2 Assembly",tp:"main",lk:ASSEMBLY,b:"Live",s:"All school"},
+  {t:"12:00",n:"Enjoy your weekend! \uD83C\uDF89",tp:"break",lk:null,b:null},
+],
+];
+
+// TZ helpers — Dubai = UTC+4 always
+function pz(n){return String(n).padStart(2,"0")}
+function dxbToLocal(hhmm){
+  const[h,m]=hhmm.split(":").map(Number);
+  const dxbDate=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Dubai"});
+  const[yr,mo,dy]=dxbDate.split("-").map(Number);
+  return new Date(Date.UTC(yr,mo-1,dy,h,m,0)-4*3600000);
+}
+function lStr(d){return pz(d.getHours())+":"+pz(d.getMinutes())}
+function tzShort(){
+  try{return new Intl.DateTimeFormat("en-US",{timeZoneName:"short",hour:"numeric"}).formatToParts(new Date()).find(p=>p.type==="timeZoneName")?.value||"Local"}
+  catch{return"Local"}
+}
+function dxbMin(hhmm){const d=dxbToLocal(hhmm);return d.getHours()*60+d.getMinutes()}
+
+const TZL=tzShort();
+const IS_DXB=Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Dubai";
+
+// ── Deep link URL builders ────────────────────────────────────────────────────
+function teamsDeepLink(url) {
+  // Correct msteams:// format: msteams://teams.microsoft.com/l/meetup-join/... 
+  if (url.includes("dl/launcher")) {
+    try {
+      const inner = decodeURIComponent(url.match(/url=([^&]+)/)[1]);
+      // inner = /_#/l/meetup-join/... → strip /_# prefix
+      const path = inner.replace(/^\/_#/, "");
+      return "msteams://teams.microsoft.com" + path;
+    } catch(e) { return url; }
+  } else if (url.includes("/meet/")) {
+    return url.replace("https://teams.microsoft.com/", "msteams://teams.microsoft.com/");
+  }
+  return url;
+}
+
+function seesawDeepLink(url) {
+  try {
+    const classId = url.match(/(class\.[\w-]+)/)[1];
+    return `https://app.seesaw.me/a/${classId}`;
+  } catch(e) { return url; }
+}
+
+// ── Safari check ──────────────────────────────────────────────────────────────
+function showSafariBannerIfNeeded() {
+  // Deep links only work reliably in Safari, not in-app browsers (Claude, Gmail etc)
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (!isIOS) return;
+  const isSafari = /^((?!CriOS|FxiOS|OPiOS|mercury|GSA).)*Safari/i.test(navigator.userAgent);
+  if (isSafari) return; // already in Safari, all good
+  // Show banner
+  const banner = document.getElementById("safariBanner");
+  if (banner) banner.style.display = "flex";
+}
+
+function buildPanels(){
+  const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const c=document.getElementById("panels");
+  SCH.forEach((day,di)=>{
+    const panel=document.createElement("div");
+    panel.className="day-panel"; panel.id="panel-"+di;
+    day.forEach(l=>{
+      const isSW=l.b==="Seesaw";
+      const noClk=l.lk===null&&!isSW;
+      const noLink=noClk&&!isSW;
+
+      // Build the href: on mobile use deep link, on desktop use web URL
+      let href=null;
+      let forceNewTab=false;
+      if(l.lk&&!isSW) href = isMobile ? teamsDeepLink(l.lk) : l.lk;
+      else if(isSW&&l.lk){ href = isMobile ? seesawDeepLink(l.lk) : l.lk; forceNewTab=true; }
+
+      // Time
+      const ld=dxbToLocal(l.t), ls=lStr(ld);
+      const same=IS_DXB||ls===l.t;
+      const timeH=same
+        ?`<div class="lesson-time"><div class="time-local">${l.t}<span class="tz-pill">DXB</span></div></div>`
+        :`<div class="lesson-time"><div class="time-local">${ls}<span class="tz-pill">${TZL}</span></div><div class="time-dxb">${l.t}<span class="tz-pill-sm">DXB</span></div></div>`;
+
+      // Icon
+      const icons={main:["🖥️","icon-teams"],seesaw:["📗","icon-seesaw"],independent:["📖","icon-ind"],break:[l.n.includes("Lunch")?"🥗":"☕","icon-break"],community:["🎉","icon-comm"]};
+      const[ie,ic]=icons[l.tp]||["📌","icon-break"];
+
+      const bmap={Live:"b-live",Seesaw:"b-seesaw",Independent:"b-ind",Community:"b-comm"};
+      const bH=l.b?`<span class="lesson-badge ${bmap[l.b]||""}">${l.b}</span>`:"";
+      const sH=l.s?`<div class="lesson-sub">${l.s}</div>`:"";
+      const swH=isSW?`<div class="lesson-sub seesaw-sub">Seesaw · Tap to open app</div>`:"";
+      const oH=href?`<span class="open-icon">&#8599;</span>`:"";
+
+      const inner=`${timeH}<div class="lesson-icon ${ic}">${ie}</div><div class="lesson-info"><div class="lesson-name">${l.n}</div>${sH}${swH}</div>${bH}${oH}`;
+
+      let el;
+      if(href){
+        // Use <a> tag — the ONLY reliable way to trigger app deep links on iOS Safari
+        el=document.createElement("a");
+        el.href=href;
+        // Navigate in same window — target="_blank" is blocked on file:// origins
+        if(!isMobile && !isSW) el.target="_blank";
+        el.rel="noopener noreferrer";
+        el.className=`lesson-card type-${l.tp}`;
+        el.style.textDecoration="none";
+        el.style.display="flex";
+        el.style.alignItems="center";
+        el.style.gap="14px";
+      } else {
+        el=document.createElement("div");
+        el.className=`lesson-card type-${l.tp} no-link`;
+      }
+      el.dataset.dt=l.t;
+      el.innerHTML=inner;
+      panel.appendChild(el);
+    });
+    c.appendChild(panel);
+  });
+}
+
+let curDay=-1;
+function switchDay(di){
+  document.querySelectorAll(".day-panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".day-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("panel-"+di).classList.add("active");
+  document.querySelector(`[data-day="${di}"]`).classList.add("active");
+  curDay=di; highlight();
+}
+function todayDi(){const d=new Date().getDay();return(d===0||d===6)?-1:d-1}
+
+function highlight(){
+  document.querySelectorAll(".lesson-card").forEach(c=>c.classList.remove("active-lesson","past-lesson"));
+  // Remove any existing time line
+  document.querySelectorAll(".time-line").forEach(el=>el.remove());
+
+  const ti=todayDi();
+  if(curDay!==ti||ti<0) return;
+
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  const day=SCH[ti]; let ai=-1;
+  for(let i=0;i<day.length;i++){
+    const lm=dxbMin(day[i].t), nx=i+1<day.length?dxbMin(day[i+1].t):lm+60;
+    if(nm>=lm&&nm<nx){ai=i;break}
+  }
+
+  const cards=document.querySelectorAll(`#panel-${ti} .lesson-card`);
+  cards.forEach((c,i)=>{
+    if(i<ai)c.classList.add("past-lesson");
+    else if(i===ai)c.classList.add("active-lesson");
+  });
+
+  // Draw time line — place it after the active lesson card (or before first if before all)
+  const panel=document.getElementById("panel-"+ti);
+  if(!panel) return;
+
+  const localNow=new Date();
+  const h=pz(localNow.getHours()), m=pz(localNow.getMinutes());
+  const timeLabel=`${h}:${m}`;
+
+  const line=document.createElement("div");
+  line.className="time-line";
+  line.innerHTML=`<div class="time-line-dot"></div><div class="time-line-bar"></div><div class="time-line-label">${timeLabel} ${TZL}</div>`;
+
+  if(ai>=0 && ai<cards.length){
+    // Insert after the active card
+    cards[ai].after(line);
+  } else if(ai===-1 && nm < dxbMin(day[0].t)){
+    // Before all lessons
+    panel.prepend(line);
+  }
+}
+
+function updateCountdown(){
+  const ti=todayDi();
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  const tEl=document.getElementById("cText"),cEl=document.getElementById("cTimer");
+  if(ti<0){tEl.innerHTML="It's the weekend! <strong>Enjoy your break \uD83C\uDF89</strong>";cEl.textContent="";return}
+  const day=SCH[ti];
+  let cur=null,nxt=null,nxm=null;
+  for(let i=0;i<day.length;i++){const lm=dxbMin(day[i].t),nx=i+1<day.length?dxbMin(day[i+1].t):lm+60;if(nm>=lm&&nm<nx&&day[i].tp!=="break"){cur=day[i];break}}
+  for(let i=0;i<day.length;i++){const lm=dxbMin(day[i].t);if(lm>nm&&day[i].tp!=="break"){nxt=day[i];nxm=lm;break}}
+  if(cur){
+    tEl.innerHTML=`Now: <strong>${cur.n}</strong> is in progress`;
+    if(nxt){const d=nxm-nm,h=Math.floor(d/60),m=d%60;cEl.textContent=`Next: ${nxt.n} in ${h>0?h+"h ":""}${pz(m)}m`}
+    else cEl.textContent="Last lesson of the day";
+  } else if(nxt){
+    const d=nxm-nm,h=Math.floor(d/60),m=d%60;
+    tEl.innerHTML=`Next up: <strong>${nxt.n}</strong>`;
+    cEl.textContent=`in ${h>0?h+"h ":""}${pz(m)}m`;
+  } else{tEl.innerHTML="All done for today! <strong>Great work \uD83C\uDF1F</strong>";cEl.textContent=""}
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById("clock").textContent=pz(now.getHours())+":"+pz(now.getMinutes());
+  const D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  document.getElementById("dateLabel").textContent=`${D[now.getDay()]}, ${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
+  if(!IS_DXB) document.getElementById("tzNote").textContent=`${TZL} · lesson times shown in your local time + DXB`;
+}
+
+function init(){
+  buildPanels();
+  const ti=todayDi();
+  if(ti>=0) document.querySelector(`[data-day="${ti}"]`).classList.add("today-tab");
+  switchDay(ti>=0?ti:0);
+  updateClock(); updateCountdown();
+  setInterval(updateClock,1000);
+  setInterval(()=>{updateCountdown();highlight()},60000);
+  // Set Safari open button href to current page URL
+  const safBtn=document.getElementById("safariOpenBtn");
+  if(safBtn) safBtn.href="x-safari-" + window.location.href;
+  showSafariBannerIfNeeded();
+}
+init();
+</script>
+</body>
+</html>
